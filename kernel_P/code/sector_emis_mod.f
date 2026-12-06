@@ -252,10 +252,10 @@
       DO K = 1, NSEC
          IF ( IDA(K) > 0 ) THEN
             IF ( IDN(K) > 0 ) THEN
-               SF = SF + FNOX(I,J,K) * EXP(EMS_SF(I,J,M,IDA(K)))
-     &                         * EXP(EMS_SF(I,J,M,IDN(K)))
+               SF = SF + FNOX(I,J,K) * EMS_SF(I,J,M,IDA(K))
+     &                         * EMS_SF(I,J,M,IDN(K))
             ELSE
-               SF = SF + FNOX(I,J,K) * EXP(EMS_SF(I,J,M,IDA(K)))
+               SF = SF + FNOX(I,J,K) * EMS_SF(I,J,M,IDA(K))
             ENDIF
          ENDIF
       ENDDO
@@ -271,10 +271,10 @@
       DO K = 1, NSEC
          IF ( IDA(K) > 0 ) THEN
             IF ( IDS(K) > 0 ) THEN
-               SF = SF + FSO2(I,J,K) * EXP(EMS_SF(I,J,M,IDA(K)))
-     &                         * EXP(EMS_SF(I,J,M,IDS(K)))
+               SF = SF + FSO2(I,J,K) * EMS_SF(I,J,M,IDA(K))
+     &                         * EMS_SF(I,J,M,IDS(K))
             ELSE
-               SF = SF + FSO2(I,J,K) * EXP(EMS_SF(I,J,M,IDA(K)))
+               SF = SF + FSO2(I,J,K) * EMS_SF(I,J,M,IDA(K))
             ENDIF
          ENDIF
       ENDDO
@@ -290,10 +290,10 @@
       DO K = 1, NSEC
          IF ( IDA(K) > 0 ) THEN
             IF ( IDO(K) > 0 ) THEN
-               SF = SF + FCO(I,J,K) * EXP(EMS_SF(I,J,M,IDA(K)))
-     &                        * EXP(EMS_SF(I,J,M,IDO(K)))
+               SF = SF + FCO(I,J,K) * EMS_SF(I,J,M,IDA(K))
+     &                        * EMS_SF(I,J,M,IDO(K))
             ELSE
-               SF = SF + FCO(I,J,K) * EXP(EMS_SF(I,J,M,IDA(K)))
+               SF = SF + FCO(I,J,K) * EMS_SF(I,J,M,IDA(K))
             ENDIF
          ENDIF
       ENDDO
@@ -308,7 +308,7 @@
       IF ( .not. SECTOR_ON ) RETURN
       DO K = 1, NSEC
          IF ( IDA(K) > 0 )
-     &      SF = SF + FCO2(I,J,K) * EXP(EMS_SF(I,J,M,IDA(K)))
+     &      SF = SF + FCO2(I,J,K) * EMS_SF(I,J,M,IDA(K))
       ENDDO
       END FUNCTION SF_CO2_EFF
 
@@ -374,17 +374,12 @@
          IF ( IDA(K) > 0 ) THEN
             IF ( IDN(K) > 0 ) THEN
                EMS_SF_ADJ(I,J,M,IDA(K)) = EMS_SF_ADJ(I,J,M,IDA(K))
-     &                        + G * FNOX(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
-     &                          * EXP(EMS_SF(I,J,M,IDN(K)))
+     &                        + G * FNOX(I,J,K) * EMS_SF(I,J,M,IDN(K))
                EMS_SF_ADJ(I,J,M,IDN(K)) = EMS_SF_ADJ(I,J,M,IDN(K))
-     &                        + G * FNOX(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
-     &                          * EXP(EMS_SF(I,J,M,IDN(K)))
+     &                        + G * FNOX(I,J,K) * EMS_SF(I,J,M,IDA(K))
             ELSE
                EMS_SF_ADJ(I,J,M,IDA(K)) = EMS_SF_ADJ(I,J,M,IDA(K))
      &                        + G * FNOX(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
             ENDIF
          ENDIF
       ENDDO
@@ -402,17 +397,12 @@
          IF ( IDA(K) > 0 ) THEN
             IF ( IDS(K) > 0 ) THEN
                EMS_SF_ADJ(I,J,M,IDA(K)) = EMS_SF_ADJ(I,J,M,IDA(K))
-     &                        + G * FSO2(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
-     &                          * EXP(EMS_SF(I,J,M,IDS(K)))
+     &                        + G * FSO2(I,J,K) * EMS_SF(I,J,M,IDS(K))
                EMS_SF_ADJ(I,J,M,IDS(K)) = EMS_SF_ADJ(I,J,M,IDS(K))
-     &                        + G * FSO2(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
-     &                          * EXP(EMS_SF(I,J,M,IDS(K)))
+     &                        + G * FSO2(I,J,K) * EMS_SF(I,J,M,IDA(K))
             ELSE
                EMS_SF_ADJ(I,J,M,IDA(K)) = EMS_SF_ADJ(I,J,M,IDA(K))
      &                        + G * FSO2(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
             ENDIF
          ENDIF
       ENDDO
@@ -430,17 +420,12 @@
          IF ( IDA(K) > 0 ) THEN
             IF ( IDO(K) > 0 ) THEN
                EMS_SF_ADJ(I,J,M,IDA(K)) = EMS_SF_ADJ(I,J,M,IDA(K))
-     &                        + G * FCO(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
-     &                          * EXP(EMS_SF(I,J,M,IDO(K)))
+     &                        + G * FCO(I,J,K) * EMS_SF(I,J,M,IDO(K))
                EMS_SF_ADJ(I,J,M,IDO(K)) = EMS_SF_ADJ(I,J,M,IDO(K))
-     &                        + G * FCO(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
-     &                          * EXP(EMS_SF(I,J,M,IDO(K)))
+     &                        + G * FCO(I,J,K) * EMS_SF(I,J,M,IDA(K))
             ELSE
                EMS_SF_ADJ(I,J,M,IDA(K)) = EMS_SF_ADJ(I,J,M,IDA(K))
      &                        + G * FCO(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
             ENDIF
          ENDIF
       ENDDO
@@ -466,7 +451,6 @@
          IF ( IDA(K) > 0 )
      &      EMS_SF_ADJ(I,J,M,IDA(K)) = EMS_SF_ADJ(I,J,M,IDA(K))
      &                                 + G * FCO2(I,J,K)
-     &                          * EXP(EMS_SF(I,J,M,IDA(K)))
       ENDDO
       END SUBROUTINE SECTOR_ADJ_CO2
 
