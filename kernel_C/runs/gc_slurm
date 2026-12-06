@@ -1,0 +1,10 @@
+#!/bin/bash
+#SBATCH -J co2
+#SBATCH -N 1 
+#SBATCH -c 24
+#SBATCH -p NEW
+#SBATCH --mail-type=END
+#SBATCH --mail-user=1123614449@qq.com
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+srun -c $OMP_NUM_THREADS time -p ./run 
+exit 0

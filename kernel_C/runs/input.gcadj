@@ -1,0 +1,155 @@
+GEOS-CHEM ADJOINT SIMULATION v35n
+-------------------------------+-----------------------------------------------
+%%% ADJOINT SIMULATION MENU %%%           
+Do adjoint run    LADJ         : T
+Select one simulation type     :---
+Inverse problem   L4DVAR       : T
+Kalman filter     L3DVAR       : F
+Sensitivity       LSENS        : F
+ => spot finite diff  FD_SPOT  : F
+ => global finite diff FD_GLOB : T
+-------------------------------+-----------------------------------------------
+%%% FORWARD MODEL OPTIONS %%%           
+adjoint chemistry LADJ_CHEM    : T
+aerosol thermo    LAERO_THEM   : T
+ => ISORROPIAII                : T
+-------------------------------+-----------------------------------------------
+%%% ADJOINT MODEL OPTIONS %%%           
+Include a priori term APSRC    : F
+ => offdiagonal                : F
+Compute DFP inverse Hessian    : F
+Compute BFGS inverse Hessian   : F
+Include rxn rate sensitivities : F
+Delete chk files LDEL_CHKPT    : T
+Scale up and FILL adj transport: F
+-------------------------------+-----------------------------------------------
+%%% DIRECTORIES %%%
+Optimization output            : OptData/
+Temporary adjoint dir adjtmp   : adjtmp/
+Diagnostics ouptut             : diagadj/
+-------------------------------------------------------------------------------
+%%% CONTROL VARIABLE MENU %%%
+Initial conditions LICS        : F
+... OR emissions   LADJ_EMS    : T
+ => strat prod/loss LADJ_STRAT : F
+ => reaction rates LADJ_RRATE  : F
+>------------------------------<
+          FOR LICS             :  
+NSOPT: number of tracers opt   : 0
+  => opt these tracers------>  : TRC# trc_name SF_DEFAULT REG_PARAM ERROR
+>------------------------------<
+          FOR LADJ_EMS         :
+NNEMS: ems groups implemented  : 13
+Emission entries ------------> : EMS# ems_name       opt  SF_DEFAULT REG_PARAM ERROR CORR_LX CORR_LY
+Emission #1                    :  1    IDADJ_SIGA_pow T    1          1          2.0        100      100     
+Emission #2                    :  2    IDADJ_SIGA_ind T    1          1          2.0        100      100     
+Emission #3                    :  3    IDADJ_SIGA_tra T    1          1          2.0        100      100     
+Emission #4                    :  4    IDADJ_SIGA_res T    1          1          2.0        100      100     
+Emission #5                    :  5    IDADJ_SF_N_ind T    1          1          2.0        100      100     
+Emission #6                    :  6    IDADJ_SF_N_tra T    1          1          2.0        100      100     
+Emission #7                    :  7    IDADJ_SF_N_res T    1          1          2.0        100      100     
+Emission #8                    :  8    IDADJ_SF_S_ind T    1          1          2.0        100      100     
+Emission #9                    :  9    IDADJ_SF_S_tra T    1          1          2.0        100      100     
+Emission #10                   :  10   IDADJ_SF_S_res T    1          1          2.0        100      100     
+Emission #11                   :  11   IDADJ_SF_O_ind T    1          1          2.0        100      100     
+Emission #12                   :  12   IDADJ_SF_O_tra T    1          1          2.0        100      100     
+Emission #13                   :  13   IDADJ_SF_O_res T    1          1          2.0        100      100     
+Number emis time group MMSCL   : 1
+>------------------------------<
+        FOR LADJ_STRAT         :
+NSTPL: strat prod & loss trcs  : 0
+Read reactions from STR_ID file: F
+Strat prod & loss trc entries  : ID# trc_name    opt   SF_DEFALUT  REG_PARAM ERROR
+>------------------------------<
+         FOR LADJ_RRATE        :
+NRRATES: num of rxn rates      : 0
+Read reactions from RXN_ID file: F
+ ...or use these Rxn rates     : ID#   rxn_name  opt SF_DEFAULT REG_PARAM ERROR
+-------------------------------------------------------------------------------
+%%% OBSERVATION MENU %%%
+%%%  for PSUEDO_OBS  %%%
+%%%   or LSENSE      %%%
+Observation frequency OBS_FREQ : 60
+Limit number of observations?  : F
+  =>  Forcing time till        : 20131003 090000
+COST FUNCTION options for LSENS:---
+  =>  tracer kg/box            : T
+  =>  tracer ug/m3             : F
+  =>  tracer ppb               : F
+  =>  tracer ppm free trop     : F
+  =>  species ppb w/averaging  : F
+  =>  tracer ug/m3 pop weight  : F
+  =>  tracer ug/m2/hr          : F
+  =>  deposition based?        : F
+      =>  dry dep (not kpp)    : F
+      =>  dry dep (kpp)        : F
+      =>  tracer wet LS dep    : F
+      =>  tracer wet CV dep    : F
+      =>  molec/cm2/s          : F
+      =>  kgN/ha/yr            : F
+      =>  eq/ha/yr             : F
+      =>  kg/s                 : F
+  =>  Regional mask?           : F
+      =>  binary punch file?   : F
+         =>  bpch mask name    : usa_mask.geos.4x5
+      OR  netcdf file      ?   : F
+         =>  nc mask file name : /home/hyungmin/Class_1/Class1.nc
+         =>  nc mask var  name : NPS_16
+>------------------------------<
+NOBS: number of tracers to obs : 0
+  => obs these tracers------>  : TRC# tracer_name
+Tracer #2                      :   2   CO2ff      
+>------------------------------<
+NOBS_CSPEC: # of species to obs: 0
+  => obs these species------>  : species_name
+Species #1                     : O3
+-------------------------------------------------------------------------------
+%%% FINITE DIFFERENCE MENU %%%
+fd perturbation        FD_DIFF : 0.1
+Numerator of derivative to test:---
+ => longitude degree   LONFD   : 32
+ => latitude  degree   LATFD   : 21
+ => OR pick box by grid index? : F
+   => longidute index  IFD     : 41
+   => latitude index   JFD     : 32
+ => altidude index     LFD     : 1
+ => tracer (STT #)     NFD     : 2
+Denomenator of deriv.   to test:
+ => w/LEMS: emis group MFD     : 1
+ => w/LEMS: sector     EMSFD   : 1
+ => w/LICS: tracer     ICSFD   : 1
+ => w/LSTR: tracer     STRFD   : 1
+ => w/LRRATE: rate     RATFD   : 1
+-------------------------------------------------------------------------------
+%%% DIAGNOSTICS MENU %%%
+General                        : T
+ => print debug  LPRINTFD      : F
+ => jsave, jsave2              : F
+ => adjoint traj LADJ_TRAJ     : T
+   => w.r.t. scale factors?    : T
+ => save iteration diags LITR  : T
+ => sense w.r.t absolute emis  : T
+CO satellite diganostics       : F
+ => H(model)                   : F
+ => h(obs)                     : F
+ => H(model)-h(obs)            : F
+ => adjoint forcing            : F
+ => model bias                 : F
+ => observation count          : F
+ => DOFs                       : F
+TES NH3 diagnostics            :---
+ => BLVMR                      : F
+HDF diagnostics                :---
+ => Level 2                    : F
+ => Level 3                    : F
+
+-------------------------------------------------------------------------------
+%%% CRITICAL LOAD MENU %%%
+Critical Load obs              : F
+ => N deposition               : T
+ => Acidity deposition         : F
+Critical Load file             : Exceedence.nc      
+GEOS-Chem file                 : Annual_Deposition.nc
+-------------------------------------------------------------------------------
+END OF FILE                    :
+-------------------------------+-----------------------------------------------
