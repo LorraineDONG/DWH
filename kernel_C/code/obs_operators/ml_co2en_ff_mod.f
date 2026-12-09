@@ -312,6 +312,7 @@
               USE GRID_MOD,         ONLY : GET_IJ
               USE TIME_MOD,         ONLY : GET_NYMD, GET_NHMS
               USE TIME_MOD,         ONLY : GET_TS_CHEM,GET_TAUB,GET_TAU
+              USE DIAG_OUTPUT_MOD,  ONLY : DIAG_OUTPUT_ADD_COST
        
               REAL*8, INTENT(INOUT)       :: COST_FUNC
               INTEGER                     :: NTSTART, NTSTOP, NT
@@ -403,6 +404,7 @@
                      CURR_DIFF(I,J)    = CURR_DIFF(I,J)   + DIFF_SCALAR
                      CURR_FORCING(I,J) = CURR_FORCING(I,J)+FORCE_SCALAR
                      CURR_COST(I,J)    = CURR_COST(I,J)     + TMP_COST
+                     CALL DIAG_OUTPUT_ADD_COST( 4, I, J, TMP_COST )
 
                      ALL_COUNT(I,J)      = ALL_COUNT(I,J) + 1
                      ALL_GC_XCO2EN(I,J)= ALL_GC_XCO2EN(I,J)+ SIM_XCO2EN

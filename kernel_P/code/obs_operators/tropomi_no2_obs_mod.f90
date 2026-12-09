@@ -313,7 +313,7 @@ implicit none
     real*8              :: gc_no2_layer(LLPAR) ! GC NO2 layer column, molec/cm2
     real*8              :: gc_no2_column       ! GC NO2 total column, molec/cm2
     ! TROPOMI NO2 VCD after applying averaging kernel and GC NO2 profile
-    real*8              :: vak, amf_gc
+    real*8              :: vak, amf_gc, amf_den, slant_weight
     real*8              :: sw(levels)          ! TROPOMI scattering weight
     real*8              :: swp(levels)         ! TM5 pressure levels
     real*8              :: sw_gc(LLPAR), dp(LLPAR)       
@@ -450,7 +450,8 @@ implicit none
         enddo
 
         ! apply averaging kernel and GC NO2 profiles through GC air mass factor
-        amf_gc=sum(gc_no2_conc*dp*sw_gc)/sum(gc_no2_conc*dp)
+        amf_den=sum(gc_no2_conc*dp)
+        amf_gc=sum(gc_no2_conc*dp*sw_gc)/amf_den
         vak=tropomi_no2(nt)%NO2*tropomi_no2(nt)%amf/amf_gc
 
         curr_gc_s_no2(i,j)=curr_gc_s_no2(i,j)+gc_no2_column*amf_gc
@@ -477,9 +478,13 @@ implicit none
         do l=1, LLPAR
           if(its_in_the_trop(i,j,l)) then
             jloop=jlop(i,j,l)
+            ! Differentiate both the vertical column and the profile-dependent AMF.
+            slant_weight=bxheight(i,j,l)*100D0*amf_gc + &
+                (gc_no2_column/amf_den)*(sw_gc(l)-amf_gc)* &
+                (dp(l)*1D6/(airden(l,i,j)*xnumolair))
             cspec_after_chem_adj(jloop,id2c(IDNO2))     = &
                 cspec_after_chem_adj(jloop,id2c(IDNO2)) + &
-                forcing*bxheight(i,j,l)*100.0*amf_gc
+                forcing*slant_weight
           endif
         enddo
 

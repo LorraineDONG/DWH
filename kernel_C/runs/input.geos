@@ -2,7 +2,7 @@ GEOS-CHEM SIMULATION v8-01-01: GEOS-5 1-month benchmark
 ------------------------+------------------------------------------------------
 %%% SIMULATION MENU %%% :
 Start YYYYMMDD, HHMMSS  : 20230101 000000
-End   YYYYMMDD, HHMMSS  : 20230201 000000
+End   YYYYMMDD, HHMMSS  : 20230102 000000
 Run directory           : ./
 Input restart file      : restart.2x25.geos5.YYYYMMDDhh
 Make new restart file?  : T
@@ -223,7 +223,7 @@ Receptor Mask           :---
  =>  SOUTHERN OCEAN     : F
 ------------------------+------------------------------------------------------
 %%% OUTPUT MENU %%%     : 123456789.123456789.123456789.1--1=ZERO+2=BPCH 
-Schedule output for JAN : 3003003003003003003003003003003
+Schedule output for JAN : 3300000000000000000000000000000
 Schedule output for FEB : 30000000000000000000000000000  
 Schedule output for MAR : 3000000000000000000000000000000
 Schedule output for APR : 300000000000000000000000000000
