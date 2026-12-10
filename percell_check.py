@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Per-cell gradient check: uniform +-ln(1.01) perturbation of each of the 13
-params (transport OFF), read the per-cell cost from the obs .nc diagnostics,
-and plot per-cell FD vs per-cell adjoint gradient (1:1, 13104 points/param)."""
+"""Per-cell gradient check (single-EXP, transport OFF, 1-day):
+uniform +-ln(1.01) perturbation, read per-cell obs cost, plot FD vs adjoint.
+Metric: correlation + regression slope + R2 (not the broken mean_rel_err)."""
 import numpy as np, os, time, subprocess, csv, json, glob
 
 IIPAR, JJPAR, NNEMS = 144, 91, 13
@@ -36,64 +36,72 @@ def run_kernel(rd, xr):
     time.sleep(5)
 
 def read_percell_cost():
-    """Read per-cell cost: P (co+so2+no2 .nc 'cost') + C (cost_grid.nc)."""
     import netCDF4 as nc
-    total = np.zeros((IIPAR, JJPAR))  # (lon=i, lat=j)
-    # P kernel obs .nc (daily, NN=1)
-    for sp in ["co", "so2", "no2"]:
-        for f in glob.glob(P_RUN + "/diagadj/gctm.tropomi.%s.20230101.*.nc" % sp):
-            d = nc.Dataset(f)
-            if "cost" in d.variables:
-                total += np.asarray(d["cost"][:], dtype=float)  # (lon,lat)
-            d.close()
-    # C kernel cost grid (per-cell CO2 obs cost)
-    for f in glob.glob(C_RUN + "/diag_nc/cost_grid.nc") + glob.glob(C_RUN + "/diagadj/*.nc"):
-        try:
-            d = nc.Dataset(f)
-            if "cost" in d.variables:
-                arr = np.asarray(d["cost"][:], dtype=float)
-                if arr.shape == (IIPAR, JJPAR) or arr.shape == (JJPAR, IIPAR):
-                    total += arr if arr.shape == (IIPAR, JJPAR) else arr.T
-            d.close()
-        except Exception:
-            pass
-    return total  # (lon=i, lat=j)
+    total = np.zeros((IIPAR, JJPAR))
+    # P 核：每个物种只读时段汇总 .01.nc（不读逐时 .HHMM，避免重复计数）
+    for sp in ("co", "so2", "no2"):
+        path = f"{P_RUN}/diagadj/gctm.tropomi.{sp}.20230101.01.nc"
+        with nc.Dataset(path) as ds:
+            arr = np.asarray(ds["cost"][:], dtype=np.float64)
+            if arr.shape == (JJPAR, IIPAR):
+                arr = arr.T
+            if arr.shape != total.shape:
+                raise ValueError(f"{path}: unexpected cost shape {arr.shape}")
+            total += arr
+    # C 核：读 cost_grid.nc 的 cost_grid 变量，cat=3=XCO2EN，最后 iter
+    try:
+        with nc.Dataset(f"{C_RUN}/diag_nc/cost_grid.nc") as ds:
+            cg = ds["cost_grid"][:]           # (lat, lon, cat, iter)
+            arr = np.asarray(cg[:, :, 3, -1], dtype=np.float64)  # (lat, lon)
+            if arr.shape == (JJPAR, IIPAR):
+                arr = arr.T                    # (lon, lat) 与 total 对齐
+            if arr.shape == total.shape:
+                total += arr
+    except Exception as e:
+        print("  [warn] C 核 cost_grid 读取失败:", e, flush=True)
+    return total  # (lon=i, lat=j) = (144, 91)
 
 def main():
     x0 = np.zeros((NNEMS, JJPAR, IIPAR))
     run_kernel(P_RUN, x0); gP = read_grad(P_RUN)
     run_kernel(C_RUN, x0); gC = read_grad(C_RUN)
-    g = (gP + gC).reshape(NNEMS, JJPAR, IIPAR)  # (n, j, i)
+    g = (gP + gC).reshape(NNEMS, JJPAR, IIPAR)
 
     import matplotlib; matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     rows = []
     for n in range(NNEMS):
+        is_u = n < 4
         p = np.zeros((NNEMS, JJPAR, IIPAR)); p[n] = 1.0
-        run_kernel(P_RUN, x0 + DELTA * p); run_kernel(C_RUN, x0 + DELTA * p)
+        run_kernel(P_RUN, x0 + DELTA * p)
+        if is_u: run_kernel(C_RUN, x0 + DELTA * p)
         cp = read_percell_cost()
-        run_kernel(P_RUN, x0 - DELTA * p); run_kernel(C_RUN, x0 - DELTA * p)
+        run_kernel(P_RUN, x0 - DELTA * p)
+        if is_u: run_kernel(C_RUN, x0 - DELTA * p)
         cm = read_percell_cost()
-        FD = (cp - cm) / (2.0 * DELTA)         # (lon=i, lat=j)
-        adj = g[n].T                            # (i, j) to match (lon,lat)
-        # flatten in matching order
+        FD = (cp - cm) / (2.0 * DELTA)
+        adj = g[n].T
         FDf = FD.ravel(); adjf = adj.ravel()
-        rel = np.mean(np.abs(FDf - adjf) / (np.abs(adjf) + 1e-30))
-        rows.append((PARAM_NAMES[n], float(np.mean(FDf)), float(np.mean(adjf)), float(rel)))
-        print("%-10s mean_FD=% .4e mean_adj=% .4e rel=%.3e" % rows[-1], flush=True)
-        # 1:1 scatter
+        corr = float(np.corrcoef(FDf, adjf)[0, 1])
+        slope = float(np.sum(FDf * adjf) / (np.sum(adjf * adjf) + 1e-30))
+        ss_res = float(np.sum((FDf - slope * adjf) ** 2))
+        ss_tot = float(np.sum((FDf - FDf.mean()) ** 2))
+        r2 = float(1.0 - ss_res / (ss_tot + 1e-30))
+        rows.append((PARAM_NAMES[n], float(np.mean(FDf)), float(np.mean(adjf)), corr, slope, r2))
+        print("%-10s mean_FD=% .4e mean_adj=% .4e corr=%.4f slope=%.4f R2=%.4f"
+              % (PARAM_NAMES[n], np.mean(FDf), np.mean(adjf), corr, slope, r2), flush=True)
         plt.figure(figsize=(7,7))
         vmin = min(FDf.min(), adjf.min()); vmax = max(FDf.max(), adjf.max())
         plt.plot([vmin,vmax],[vmin,vmax],'k--',lw=1)
         plt.scatter(adjf, FDf, s=4, alpha=0.5)
         plt.xlabel('adjoint g[n] per cell'); plt.ylabel('FD per cell')
-        plt.title('%s (13104 cells)' % PARAM_NAMES[n])
+        plt.title('%s (corr=%.3f slope=%.3f)' % (PARAM_NAMES[n], corr, slope))
         plt.tight_layout(); plt.savefig(OUT + "_%s.png" % PARAM_NAMES[n], dpi=110); plt.close()
 
     with open(OUT + ".csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["param","mean_FD","mean_adj","mean_rel_err"]); w.writerows(rows)
+        w = csv.writer(f); w.writerow(["param","mean_FD","mean_adj","corr","slope","R2"]); w.writerows(rows)
     with open(OUT + ".json", "w") as f:
-        json.dump({"rows":[{"param":r[0],"mean_FD":r[1],"mean_adj":r[2],"rel":r[3]} for r in rows]}, f, indent=2)
+        json.dump({"rows":[{"param":r[0],"mean_FD":r[1],"mean_adj":r[2],"corr":r[3],"slope":r[4],"R2":r[5]} for r in rows]}, f, indent=2)
     print("saved", OUT + ".csv")
 
 if __name__ == "__main__":
